@@ -4,11 +4,20 @@ using Microsoft.Extensions.AI;
 using OpenAI;
 
 // Ollama に接続
-var openAIClient = new OpenAIClient(
-    credential: new System.ClientModel.ApiKeyCredential("ollama"),
-    options: new OpenAIClientOptions { Endpoint = new Uri("http://localhost:11434/v1") });
+//var openAIClient = new OpenAIClient(
+//    credential: new System.ClientModel.ApiKeyCredential("ollama"),
+//    options: new OpenAIClientOptions { Endpoint = new Uri("http://localhost:11434/v1") });
 
-IChatClient chatClient = openAIClient.GetChatClient("qwen2.5:3b").AsIChatClient();
+//IChatClient chatClient = openAIClient.GetChatClient("qwen2.5:3b").AsIChatClient();
+
+// OpenAI に接続
+var apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY", EnvironmentVariableTarget.User)
+    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY", EnvironmentVariableTarget.Machine)
+    ?? throw new InvalidOperationException("OPENAI_API_KEY を設定してください");
+
+var openAIClient = new OpenAIClient(apiKey);
+IChatClient chatClient = openAIClient.GetChatClient("gpt-4o").AsIChatClient();
 
 // === 受付（最初に対応するエージェント）===
 var receptionist = new ChatClientAgent(
